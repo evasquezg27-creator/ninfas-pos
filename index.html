@@ -676,13 +676,19 @@
 </nav>
 
 <script>
-  const API_URL = "https://script.google.com/a/macros/miumg.edu.gt/s/AKfycbwZaIizQ6Dq9l-8vXkxTOoQl7rY1flXwKrBzgkvioev6y6QuZQ72bwb6xV5vrqVi4Z-vw/exec";
+const API_URL = "https://script.google.com/a/macros/miumg.edu.gt/s/AKfycbwZaIizQ6Dq9l-8vXkxTOoQl7rY1flXwKrBzgkvioev6y6QuZQ72bwb6xV5vrqVi4Z-vw/exec";
 
   async function apiCall(action, payload = {}) {
-    const res = await fetch(API_URL, {
-      method: "POST",
-      headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify({ action, ...payload })
+    const params = new URLSearchParams();
+    params.append("action", action);
+    Object.keys(payload).forEach(k => {
+      if (payload[k] !== null && payload[k] !== undefined) {
+        params.append(k, typeof payload[k] === "object" ? JSON.stringify(payload[k]) : String(payload[k]));
+      }
+    });
+    const res = await fetch(API_URL + "?" + params.toString(), {
+      method: "GET",
+      redirect: "follow"
     });
     const data = await res.json();
     if (data && data.error) throw new Error(data.error);
