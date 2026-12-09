@@ -7,39 +7,1715 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Ninfas POS">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#0F4C5C">
   <link rel="apple-touch-icon" sizes="512x512" href="./logo.png">
   <link rel="icon" type="image/png" href="./logo.png">
   <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, sans-serif; }
-    body {
-      width: 100%; height: 100dvh; background: #0F4C5C; color: #FFFFFF;
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      text-align: center; padding: 24px; gap: 16px;
+    :root {
+      --primario: #0F4C5C;
+      --secundario: #E36414;
+      --exito: #2A9D8F;
+      --alerta: #DC2626;
+      --morado: #6D28D9;
+      --fondo: #F0F4F8;
+      --blanco: #FFFFFF;
+      --texto: #1E293B;
     }
-    .logo-card {
-      width: 120px; height: 120px; border-radius: 26px; background: #FFFFFF;
-      padding: 10px; box-shadow: 0 10px 25px rgba(0,0,0,0.25);
-      display: flex; align-items: center; justify-content: center;
+    * {
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      margin: 0; padding: 0;
+      -webkit-tap-highlight-color: transparent;
     }
-    .logo-card img { width: 100%; height: 100%; object-fit: contain; }
-    h2 { font-size: 22px; font-weight: 800; }
-    p { opacity: 0.85; font-size: 14px; max-width: 300px; line-height: 1.4; }
-    .btn-entrar {
-      background: #2A9D8F; color: #FFFFFF; text-decoration: none; font-weight: 800;
-      padding: 16px 32px; border-radius: 14px; font-size: 17px; margin-top: 8px;
-      box-shadow: 0 4px 14px rgba(0,0,0,0.25); display: inline-block;
+    html, body {
+      width: 100%; max-width: 100vw; min-height: 100dvh;
+      background: var(--fondo); color: var(--texto);
+      padding-bottom: calc(74px + env(safe-area-inset-bottom));
+      overflow-x: hidden;
     }
-    .btn-entrar:active { transform: scale(0.97); }
+
+    header {
+      width: 100%; background: var(--primario); color: var(--blanco); padding: 9px 12px;
+      padding-top: calc(9px + env(safe-area-inset-top));
+      display: flex; justify-content: space-between; align-items: center; gap: 6px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.15); position: sticky; top: 0; z-index: 100;
+    }
+    .brand-box { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .brand-logo {
+      width: 32px; height: 32px; border-radius: 8px; background: #FFFFFF;
+      object-fit: contain; padding: 2px; flex-shrink: 0;
+    }
+    header h1 {
+      font-size: clamp(13px, 3.6vw, 17px); font-weight: 800;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0;
+    }
+    .header-badges { display: flex; gap: 5px; align-items: center; flex-shrink: 0; }
+    .badge-jornada {
+      background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.3);
+      padding: 3px 8px; border-radius: 20px; font-size: 10.5px; max-width: 105px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .badge-sync { background: rgba(255,255,255,0.22); padding: 3px 9px; border-radius: 20px; font-size: 10.5px; font-weight: 700; transition: 0.2s; }
+    .badge-sync.guardando { background: #F59E0B; color: #000; }
+
+    #bannerOrdenLista {
+      display: none; position: fixed; top: calc(56px + env(safe-area-inset-top)); left: 10px; right: 10px;
+      background: #065F46; color: #FFFFFF; padding: 12px 14px; border-radius: 12px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.3); z-index: 400;
+      justify-content: space-between; align-items: center; gap: 10px;
+      border: 2px solid #34D399; animation: pulsoVerde 1.5s infinite;
+    }
+    @keyframes pulsoVerde {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.015); }
+    }
+
+    nav {
+      position: fixed; bottom: 0; left: 0; right: 0; width: 100%; background: var(--blanco);
+      display: flex; border-top: 1px solid #CBD5E1; z-index: 110;
+      height: calc(62px + env(safe-area-inset-bottom));
+      padding-bottom: env(safe-area-inset-bottom);
+      box-shadow: 0 -2px 10px rgba(0,0,0,0.06);
+    }
+    nav button {
+      flex: 1; min-width: 0; border: none; background: none; font-size: 10px; font-weight: 700;
+      color: #64748B; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; cursor: pointer;
+    }
+    nav button.activo { color: var(--primario); border-top: 3px solid var(--primario); background: #F8FAFC; }
+    nav button span.ico { font-size: 17px; line-height: 1; }
+    .pill-count {
+      background: var(--secundario); color: white; border-radius: 10px; padding: 1px 4px; font-size: 9.5px; margin-left: 1px;
+    }
+
+    .seccion { display: none; width: 100%; max-width: 1280px; margin: auto; padding: 12px; }
+    .seccion.activa { display: block; }
+
+    .sec-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
+    .sec-header h2 { font-size: clamp(16px, 4.2vw, 21px); min-width: 0; }
+
+    .grid-mesas {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; width: 100%;
+    }
+    @media (min-width: 600px) { .grid-mesas { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; } }
+    @media (min-width: 1024px) { .grid-mesas { grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); } }
+
+    .card-mesa {
+      background: var(--blanco); border-radius: 12px; padding: 14px 8px; text-align: center;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.06); cursor: pointer; border: 2px solid #E2E8F0; transition: 0.1s;
+      min-height: 96px; display: flex; flex-direction: column; justify-content: center; align-items: center; min-width: 0; position: relative;
+    }
+    .card-mesa:active { transform: scale(0.96); }
+    .card-mesa.libre { border-color: var(--exito); }
+    .card-mesa.ocupada { border-color: var(--secundario); background: #FFF7ED; }
+    .card-mesa.lista-cocina { border-color: #10B981; background: #ECFDF5; }
+    .mesa-num { font-size: clamp(16px, 4vw, 20px); font-weight: 800; color: var(--primario); }
+    .mesa-estado {
+      display: inline-block; margin-top: 5px; padding: 3px 8px; border-radius: 12px; font-size: 10px; font-weight: 700;
+    }
+    .libre .mesa-estado { background: #D1FAE5; color: #065F46; }
+    .ocupada .mesa-estado { background: #FFEDD5; color: #9A3412; }
+    .lista-cocina .mesa-estado { background: #10B981; color: #FFFFFF; }
+    .mesa-total { font-size: 15px; font-weight: 800; color: var(--secundario); margin-top: 6px; }
+
+    .barra-clientes-mesa {
+      background: #EDE9FE; border: 1.5px solid #8B5CF6; border-radius: 12px;
+      padding: 10px; margin-bottom: 10px;
+    }
+    .chips-clientes {
+      display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 6px;
+    }
+    .chip-cliente {
+      padding: 7px 12px; border-radius: 20px; border: 1.5px solid #7C3AED;
+      background: #FFFFFF; color: #5B21B6; font-weight: 800; font-size: 12px; cursor: pointer;
+    }
+    .chip-cliente.activo {
+      background: #6D28D9; color: #FFFFFF; box-shadow: 0 2px 6px rgba(109, 40, 217, 0.35);
+    }
+    .btn-add-cliente {
+      padding: 7px 12px; border-radius: 20px; border: 1.5px dashed #6D28D9;
+      background: #F5F3FF; color: #5B21B6; font-weight: 800; font-size: 12px; cursor: pointer;
+    }
+
+    .layout-comanda {
+      display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; width: 100%; padding-bottom: 62px;
+    }
+    .col-menu { min-width: 0; width: 100%; }
+    @media (min-width: 768px) {
+      .layout-comanda { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); align-items: start; padding-bottom: 0; }
+      .panel-ticket { position: sticky; top: 64px; }
+      .barra-flotante-movil { display: none !important; }
+    }
+
+    .barra-flotante-movil {
+      position: fixed; left: 10px; right: 10px;
+      bottom: calc(68px + env(safe-area-inset-bottom));
+      background: #1E293B; color: #FFFFFF; padding: 10px 14px; border-radius: 12px;
+      display: flex; justify-content: space-between; align-items: center;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.28); z-index: 95; cursor: pointer;
+    }
+    .barra-flotante-movil span.pill-ver {
+      background: var(--exito); padding: 5px 10px; border-radius: 8px; font-size: 12px; font-weight: 800;
+    }
+
+    .filtros-cat { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; width: 100%; }
+    .btn-cat {
+      padding: 7px 11px; border-radius: 18px; border: 1px solid #CBD5E1; background: var(--blanco);
+      font-weight: 700; font-size: 11.5px; cursor: pointer; min-height: 34px; line-height: 1.1;
+    }
+    .btn-cat.activo { background: var(--primario); color: var(--blanco); border-color: var(--primario); }
+
+    .busqueda-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin-bottom: 10px; width: 100%; }
+    @media (min-width: 600px) { .busqueda-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+    .grid-menu {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px;
+      width: 100%; max-height: 48dvh; overflow-y: auto; -webkit-overflow-scrolling: touch;
+    }
+    @media (min-width: 600px) { .grid-menu { grid-template-columns: repeat(3, minmax(0, 1fr)); max-height: 62dvh; } }
+    @media (min-width: 1024px) { .grid-menu { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); } }
+
+    .card-prod {
+      background: var(--blanco); border-radius: 10px; padding: 10px; border: 1px solid #E2E8F0;
+      cursor: pointer; display: flex; flex-direction: column; justify-content: space-between;
+      min-height: 82px; min-width: 0; user-select: none; box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .card-prod:active { background: #CBD5E1; transform: scale(0.97); }
+    .prod-nombre { font-weight: 700; font-size: 12px; line-height: 1.25; overflow-wrap: break-word; word-break: break-word; }
+    .prod-precio { font-weight: 800; color: var(--exito); font-size: 14.5px; margin-top: 6px; }
+    .prod-stock { font-size: 10.5px; color: #64748B; }
+
+    .panel-ticket {
+      background: var(--blanco); border-radius: 12px; padding: 14px; box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      display: flex; flex-direction: column; justify-content: space-between; width: 100%; min-width: 0;
+    }
+    .grupo-cliente-box {
+      border: 1px solid #DDD6FE; background: #FAF5FF; border-radius: 8px; padding: 8px; margin-bottom: 8px;
+    }
+    .grupo-cliente-header {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 12px; font-weight: 800; color: #5B21B6; border-bottom: 1px solid #DDD6FE; padding-bottom: 4px; margin-bottom: 4px;
+    }
+    .linea-item {
+      display: flex; justify-content: space-between; align-items: center; gap: 6px;
+      padding: 6px 0; border-bottom: 1px dashed #E2E8F0; font-size: 13px; width: 100%; min-width: 0;
+    }
+    .linea-item:last-child { border-bottom: none; }
+    .linea-izq { display: flex; align-items: center; gap: 7px; flex: 1; min-width: 0; }
+    .linea-nombre { font-size: 12.5px; line-height: 1.25; overflow-wrap: break-word; word-break: break-word; min-width: 0; }
+    .linea-der { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .linea-sub { font-weight: 800; font-size: 13px; white-space: nowrap; }
+
+    input, select {
+      width: 100%; max-width: 100%; padding: 10px 12px; border: 1px solid #CBD5E1; border-radius: 8px;
+      margin-top: 4px; margin-bottom: 10px; font-size: 16px; background: var(--blanco);
+    }
+    .input-cant {
+      width: 46px !important; padding: 4px 2px !important; margin: 0 !important;
+      text-align: center; font-weight: 800; font-size: 14px !important; color: var(--primario);
+      border: 1.5px solid #94A3B8 !important; border-radius: 6px !important; background: #FFFFFF !important; flex-shrink: 0;
+    }
+    .btn-del {
+      background: #FEE2E2; color: #B91C1C; border: none; border-radius: 6px;
+      padding: 5px 8px; cursor: pointer; font-weight: bold; min-height: 30px; flex-shrink: 0;
+    }
+
+    .total-box {
+      background: #F8FAFC; padding: 12px; border-radius: 8px; margin-top: 8px;
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 18px; font-weight: 800; color: var(--primario); width: 100%;
+    }
+    .grid-botones-ticket { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+
+    .btn-accion {
+      width: 100%; max-width: 100%; padding: 12px 10px; border: none; border-radius: 8px; font-weight: 700;
+      font-size: 12.5px; cursor: pointer; margin-top: 8px; color: var(--blanco); min-height: 44px;
+      text-align: center; white-space: normal; line-height: 1.2;
+    }
+    .btn-verde { background: var(--exito); }
+    .btn-naranja { background: var(--secundario); }
+    .btn-azul { background: var(--primario); }
+    .btn-morado { background: var(--morado); }
+    .btn-oscuro { background: #334155; }
+    .btn-rojo { background: var(--alerta); }
+
+    .grid-kds {
+      display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; margin-top: 10px;
+    }
+    @media (min-width: 680px) { .grid-kds { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (min-width: 1024px) { .grid-kds { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+    .card-kds {
+      background: #FFFFFF; border-radius: 14px; overflow: hidden;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1); border: 2px solid #CBD5E1;
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .kds-header {
+      padding: 12px 14px; color: #FFFFFF; display: flex; justify-content: space-between; align-items: center;
+    }
+    .kds-verde { background: #059669; }
+    .kds-amarillo { background: #D97706; }
+    .kds-rojo { background: #DC2626; animation: parpadeoRojo 1.2s infinite; }
+    @keyframes parpadeoRojo {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.82; }
+    }
+    .kds-body { padding: 12px 14px; flex: 1; }
+    .kds-item {
+      padding: 8px 0; border-bottom: 1px dashed #E2E8F0; font-size: 15px;
+    }
+    .kds-nota {
+      background: #FEF3C7; color: #92400E; border-left: 4px solid #F59E0B;
+      padding: 3px 7px; font-weight: 800; font-size: 13px; margin-top: 4px; border-radius: 4px;
+    }
+
+    .grid-activas { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; margin-top: 12px; width: 100%; }
+    @media (min-width: 680px) { .grid-activas { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (min-width: 1024px) { .grid-activas { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+    .card-activa {
+      background: var(--blanco); border-radius: 12px; padding: 14px; border-top: 5px solid var(--secundario);
+      box-shadow: 0 3px 8px rgba(0,0,0,0.08); display: flex; flex-direction: column; justify-content: space-between; min-width: 0;
+    }
+    .card-activa-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #E2E8F0; padding-bottom: 8px; margin-bottom: 8px; gap: 6px; }
+
+    .subtabs-cuadre { display: flex; gap: 8px; margin-bottom: 12px; }
+    .subtab-btn {
+      flex: 1; padding: 10px; border-radius: 10px; border: 2px solid var(--primario);
+      background: var(--blanco); color: var(--primario); font-weight: 800; font-size: 13px; cursor: pointer;
+    }
+    .subtab-btn.activo { background: var(--primario); color: var(--blanco); }
+
+    .banner-jornada {
+      background: linear-gradient(135deg, #0F4C5C, #1D3557); color: white; padding: 14px;
+      border-radius: 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+    }
+
+    .grid-kpi { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 12px 0; }
+    @media (min-width: 768px) { .grid-kpi { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+    .kpi { background: var(--blanco); padding: 12px; border-radius: 10px; border-left: 4px solid var(--primario); min-width: 0; }
+    .kpi small { color: #64748B; font-weight: 700; font-size: 10px; }
+    .kpi div { font-size: clamp(16px, 4vw, 21px); font-weight: 800; margin-top: 4px; }
+
+    .table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; border-radius: 10px; margin-top: 10px; }
+    table { width: 100%; border-collapse: collapse; background: var(--blanco); }
+    th, td { padding: 9px 8px; text-align: left; border-bottom: 1px solid #E2E8F0; font-size: 12.5px; }
+    th { background: #1E293B; color: var(--blanco); }
+
+    .modal-overlay {
+      display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.78);
+      z-index: 500; align-items: center; justify-content: center; padding: 14px;
+    }
+    .modal-overlay.abierto { display: flex; }
+    .modal-card {
+      background: var(--blanco); width: 100%; max-width: 440px; border-radius: 14px;
+      padding: 16px; max-height: 90dvh; overflow-y: auto; box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+    }
+
+    .ticket-termico-box {
+      background: #FFFFFF; color: #000000; font-family: 'Courier New', Courier, monospace;
+      width: 100%; max-width: 300px; margin: 10px auto; padding: 14px 10px;
+      border: 1px dashed #64748B; font-size: 13px; line-height: 1.35;
+    }
+    .ticket-termico-box h4 { text-align: center; font-size: 15px; margin-bottom: 4px; text-transform: uppercase; }
+    .ticket-termico-box .t-line { border-top: 1px dashed #000; margin: 6px 0; }
+    .ticket-termico-box .t-nota { background: #000; color: #fff; padding: 2px 5px; font-weight: bold; display: inline-block; margin-top: 2px; font-size: 12px; }
+
+    #loaderInicial {
+      display: flex; position: fixed; inset: 0; background: rgba(15, 76, 92, 0.94);
+      color: white; z-index: 999; align-items: center; justify-content: center; font-size: 17px; font-weight: bold; text-align: center; padding: 20px;
+    }
+
+    @media print {
+      body * { visibility: hidden !important; }
+      #areaImpresionTermica, #areaImpresionTermica * { visibility: visible !important; }
+      #areaImpresionTermica {
+        position: fixed !important; left: 0 !important; top: 0 !important;
+        width: 100% !important; max-width: 80mm !important; border: none !important; margin: 0 !important; padding: 4px !important;
+      }
+    }
   </style>
 </head>
 <body>
-  <div class="logo-card">
-    <img src="./logo.png" alt="POS Ninfas del Lago">
+
+<div id="loaderInicial">🌴 Cargando Ranchón Ninfas del Lago...</div>
+
+<header>
+  <div class="brand-box">
+    <img class="brand-logo" src="./logo.png" alt="Logo">
+    <h1>Ranchón Ninfas del Lago</h1>
   </div>
-  <h2>Ranchón Ninfas del Lago</h2>
-  <p>Sistema de Comandas, Cocina y Caja</p>
-  <a class="btn-entrar" href="https://script.google.com/a/macros/miumg.edu.gt/s/AKfycbwZaIizQ6Dq9l-8vXkxTOoQl7rY1flXwKrBzgkvioev6y6QuZQ72bwb6xV5vrqVi4Z-vw/exec">
-    🚀 ENTRAR AL POS
-  </a>
+  <div class="header-badges">
+    <span class="badge-jornada" id="badgeJornadaHeader">🕒 Turno</span>
+    <span class="badge-sync" id="estadoSync">✅ Listo</span>
+  </div>
+</header>
+
+<div id="bannerOrdenLista">
+  <div style="font-size:13px; font-weight:800;" id="textoOrdenLista">🔔 ¡Orden lista en cocina!</div>
+  <button style="background:#FFFFFF; color:#065F46; border:none; border-radius:8px; padding:6px 10px; font-weight:900; font-size:12px; cursor:pointer;" onclick="cerrarBannerListo()">OK ✓</button>
+</div>
+
+<!-- 1. SECCIÓN 16 MESAS -->
+<div id="sec-mesas" class="seccion activa">
+  <div class="sec-header">
+    <h2>🍽️ Mesas (1 - 16)</h2>
+    <button class="btn-cat" onclick="cargarTodo()">🔄 Sincronizar</button>
+  </div>
+  <div class="grid-mesas" id="contenedorMesas"></div>
+</div>
+
+<!-- 2. SECCIÓN COMANDERO DE MESA -->
+<div id="sec-comanda" class="seccion">
+  <div class="sec-header">
+    <h2 id="tituloMesaActiva">Mesa 1</h2>
+    <button class="btn-cat" onclick="cambiarTab('mesas')">⬅️ Volver</button>
+  </div>
+
+  <div class="barra-clientes-mesa">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <small style="font-weight:800; color:#4C1D95; font-size:11.5px;">👤 ¿A nombre de quién agregas el producto?</small>
+      <small style="font-weight:800; color:#6D28D9; font-size:11.5px;">Activo: <span id="lblClienteActivo">General</span></small>
+    </div>
+    <div class="chips-clientes" id="contenedorChipsClientes"></div>
+  </div>
+
+  <div class="layout-comanda">
+    <div class="col-menu">
+      <div class="filtros-cat" id="contenedorCategorias"></div>
+      <div class="busqueda-grid">
+        <input type="text" id="buscadorMenu" placeholder="🔍 Buscar platillo o bebida..." oninput="renderMenu()" style="margin:0;">
+        <input type="text" id="notaCocina" placeholder="📝 Nota / Guarnición..." style="margin:0;">
+      </div>
+      <div class="grid-menu" id="contenedorMenu"></div>
+    </div>
+
+    <div class="panel-ticket" id="panelOrdenMesa">
+      <div>
+        <h3 style="border-bottom:2px solid #E2E8F0; padding-bottom:8px; font-size:16px;">🧾 Orden por Persona</h3>
+        <div id="listaTicket" style="max-height: 330px; overflow-y: auto; margin-top:6px;"></div>
+      </div>
+
+      <div>
+        <div class="total-box">
+          <span>TOTAL MESA:</span>
+          <span id="totalMesaQ">Q0.00</span>
+        </div>
+
+        <div class="grid-botones-ticket">
+          <button class="btn-accion btn-oscuro" style="margin:0;" onclick="abrirTicketTermico(MESA_SELECCIONADA.Numero_Mesa, 'COCINA')">🖨️ TICKET COCINA</button>
+          <button class="btn-accion btn-morado" style="margin:0;" onclick="abrirModalDividir(MESA_SELECCIONADA.Numero_Mesa)">👥 COBRAR SEPARADO</button>
+        </div>
+
+        <button class="btn-accion btn-azul" onclick="cambiarTab('mesas')">✅ GUARDAR Y VOLVER A MESAS</button>
+        <button class="btn-accion btn-naranja" onclick="cambiarTab('activas')">🧾 IR A CAJA / ACTIVAS</button>
+        <button class="btn-accion btn-rojo" onclick="borrarComandaMesaActual()">🗑️ ELIMINAR COMANDA</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="barra-flotante-movil" onclick="irAlTicketMovil()">
+    <div>
+      <small style="opacity:0.8; font-size:10.5px; display:block;">Orden de <b id="floatMesaNombre">Mesa</b> (<span id="floatCantItems">0</span> ítems)</small>
+      <strong style="font-size:16px; color:#34D399;" id="floatTotalQ">Q0.00</strong>
+    </div>
+    <span class="pill-ver">VER ORDEN ▾</span>
+  </div>
+</div>
+
+<!-- 3. PANTALLA KDS COCINA EN VIVO -->
+<div id="sec-cocina" class="seccion">
+  <div class="sec-header">
+    <h2>👨‍🍳 Cocina en Vivo (KDS)</h2>
+    <button class="btn-cat" onclick="sincronizarKDS()">🔄 Actualizar Ahora</button>
+  </div>
+  <p style="font-size:12px; color:#64748B;">Se actualiza cada 8 segundos. Verde (0-10m) • Amarillo (11-20m) • Rojo (+20m).</p>
+  <div class="grid-kds" id="contenedorKDS"></div>
+</div>
+
+<!-- 4. COMANDAS ACTIVAS / CAJA -->
+<div id="sec-activas" class="seccion">
+  <div class="sec-header">
+    <h2>🧾 Comandas Activas / Caja</h2>
+    <button class="btn-cat" onclick="cargarTodo()">🔄 Actualizar</button>
+  </div>
+  <p style="font-size:12.5px; color:#64748B;">Cobra la mesa completa, cobra por persona o imprime pre-cuenta.</p>
+  <div class="grid-activas" id="contenedorComandasActivas"></div>
+</div>
+
+<!-- 5. CUADRE DE JORNADA Y REPORTE MENSUAL -->
+<div id="sec-cuadre" class="seccion">
+  <div class="subtabs-cuadre">
+    <button id="subtab-jornada" class="subtab-btn activo" onclick="cambiarVistaCuadre('jornada')">🕒 Cuadre por Jornada</button>
+    <button id="subtab-mensual" class="subtab-btn" onclick="cambiarVistaCuadre('mensual')">📅 Reporte Mensual</button>
+  </div>
+
+  <div id="vista-cuadre-jornada">
+    <div class="banner-jornada">
+      <div style="min-width:0;">
+        <small style="opacity:0.8; text-transform:uppercase; font-weight:700; font-size:10px;">Reporte de:</small>
+        <h2 id="tituloJornadaVista" style="font-size:16px; margin-top:2px;">Jornada Actual</h2>
+        <small id="subtituloJornadaVista" style="opacity:0.85; font-size:11px;">ID: ---</small>
+      </div>
+      <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        <button class="btn-cat" id="btnVolverJornadaActual" style="display:none; background:#F59E0B; color:#000; border:none;" onclick="cargarCuadre()">⬅️ Actual</button>
+        <button class="btn-cat" onclick="cargarCuadre()">🔄 Actualizar</button>
+      </div>
+    </div>
+
+    <div class="grid-kpi">
+      <div class="kpi" style="border-color:#2A9D8F;"><small>💵 EFECTIVO</small><div id="kpiEfectivo">Q0.00</div></div>
+      <div class="kpi" style="border-color:#3A86FF;"><small>💳 TARJETA</small><div id="kpiTarjeta">Q0.00</div></div>
+      <div class="kpi" style="border-color:#E36414;"><small>📲 TRANSFERENCIA</small><div id="kpiTransf">Q0.00</div></div>
+      <div class="kpi" style="border-color:#0F4C5C;"><small>🏆 TOTAL JORNADA</small><div id="kpiTotal">Q0.00</div></div>
+    </div>
+
+    <div id="panelCierreJornada" style="background:white; padding:14px; border-radius:12px; margin-bottom:15px; border: 2px solid #0F4C5C;">
+      <h3 style="color:#0F4C5C; font-size:15px;">🔒 Cerrar Cuadre e Iniciar Nueva Jornada</h3>
+      <p style="font-size:12px; color:#64748B; margin: 4px 0 10px 0;">
+        Archiva las ventas de este turno y reinicia la caja a <strong>Q0.00</strong> para la siguiente jornada.
+      </p>
+      <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:8px;">
+        <div>
+          <label style="font-size:12px; font-weight:bold;">Nombre de la NUEVA jornada:</label>
+          <input type="text" id="nombreNuevaJornada" placeholder="Ej. Turno Cena / Nuevo Día">
+        </div>
+        <div>
+          <label style="font-size:12px; font-weight:bold;">Observaciones del cierre (Opcional):</label>
+          <input type="text" id="obsCuadre" placeholder="Ej. Caja cuadrada sin novedad">
+        </div>
+      </div>
+      <button class="btn-accion btn-naranja" onclick="ejecutarCierreYNuevaJornada()">🔒 CERRAR CUADRE E INICIAR NUEVA JORNADA</button>
+    </div>
+
+    <h3>📊 Productos Vendidos en esta Jornada</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Producto / Platillo</th><th>Cant.</th><th>Total (Q)</th></tr>
+        </thead>
+        <tbody id="tablaVentasProductos"></tbody>
+      </table>
+    </div>
+
+    <h3 style="margin-top:20px;">📚 Historial de Cuadres Anteriores</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Turno / Jornada</th><th>Cierre</th><th>Mesas</th><th>Total (Q)</th><th>Ver</th></tr>
+        </thead>
+        <tbody id="tablaHistorialCuadres"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div id="vista-cuadre-mensual" style="display:none;">
+    <div style="background:white; padding:14px; border-radius:12px; border: 1px solid #CBD5E1;">
+      <h3 style="color:#0F4C5C; margin-bottom:8px;">📅 Consultar Ventas del Mes</h3>
+      <div style="display:grid; grid-template-columns: 1.4fr 1fr auto; gap:8px; align-items:end;">
+        <div>
+          <label style="font-size:11.5px; font-weight:bold;">Mes:</label>
+          <select id="selectMesReporte" style="margin:0;">
+            <option value="01">Enero</option><option value="02">Febrero</option><option value="03">Marzo</option>
+            <option value="04">Abril</option><option value="05">Mayo</option><option value="06">Junio</option>
+            <option value="07">Julio</option><option value="08">Agosto</option><option value="09">Septiembre</option>
+            <option value="10">Octubre</option><option value="11">Noviembre</option><option value="12">Diciembre</option>
+          </select>
+        </div>
+        <div>
+          <label style="font-size:11.5px; font-weight:bold;">Año:</label>
+          <select id="selectAnioReporte" style="margin:0;">
+            <option value="2025">2025</option><option value="2026" selected>2026</option><option value="2027">2027</option>
+          </select>
+        </div>
+        <button class="btn-accion btn-azul" style="margin:0; padding:10px 14px;" onclick="cargarReporteMensual()">🔍 Ver</button>
+      </div>
+    </div>
+
+    <div class="grid-kpi">
+      <div class="kpi" style="border-color:#0F4C5C;"><small>🏆 TOTAL DEL MES</small><div id="mesTotalQ">Q0.00</div></div>
+      <div class="kpi" style="border-color:#2A9D8F;"><small>💵 EFECTIVO MES</small><div id="mesEfectivoQ">Q0.00</div></div>
+      <div class="kpi" style="border-color:#3A86FF;"><small>💳 TARJETA / TRANSF.</small><div id="mesDigitalQ">Q0.00</div></div>
+      <div class="kpi" style="border-color:#E36414;"><small>🧾 TICKETS / PROMEDIO</small><div id="mesTicketsProm">0 • Q0</div></div>
+    </div>
+
+    <h3>🥇 Platillos Más Vendidos del Mes</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Producto / Platillo</th><th>Cant.</th><th>Total Mes (Q)</th></tr>
+        </thead>
+        <tbody id="tablaProductosMensual"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- 6. INVENTARIO BEBIDAS Y MENÚ -->
+<div id="sec-config" class="seccion">
+  <h2>🍹 Inventario de Bebidas y Menú</h2>
+
+  <div style="background:white; padding:14px; border-radius:12px; margin-top:10px;">
+    <h3 style="font-size:15px;">📦 Stock de Bebidas (Descuento Automático)</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Bebida</th><th>Stock</th><th>Mín.</th><th>Acción</th></tr>
+        </thead>
+        <tbody id="tablaInventarioBebidas"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap:14px; margin-top:14px;">
+    <div style="background:white; padding:14px; border-radius:12px;">
+      <h3 style="font-size:15px;">➕ Nuevo Platillo o Bebida</h3>
+      <input type="text" id="newProdNombre" placeholder="Nombre del platillo o bebida">
+      <select id="newProdCat">
+        <option value="Antojitos">Antojitos</option><option value="Mariscos">Mariscos</option>
+        <option value="Carnes">Carnes</option><option value="Parrilladas">Parrilladas</option>
+        <option value="Pastas">Pastas</option><option value="Bebidas">Bebidas</option>
+        <option value="Bar / Cervezas">Bar / Cervezas</option><option value="Bar / Cocteles">Bar / Cocteles</option>
+      </select>
+      <input type="number" id="newProdPrecio" placeholder="Precio en Quetzales (Q)">
+      <label style="font-size:13px; display:flex; align-items:center; gap:8px; margin-bottom:8px;">
+        <input type="checkbox" id="newProdInv" style="width:18px; height:18px; margin:0;"> Descontar de inventario
+      </label>
+      <input type="number" id="newProdStock" placeholder="Stock inicial (si aplica)">
+      <input type="number" id="newProdMin" placeholder="Stock mínimo alerta (si aplica)">
+      <button class="btn-accion btn-verde" onclick="crearNuevoProducto()">Guardar en Menú</button>
+    </div>
+
+    <div style="background:white; padding:14px; border-radius:12px;">
+      <h3 style="font-size:15px;">🪑 Agregar Mesa Extra</h3>
+      <input type="number" id="newMesaNum" placeholder="Número de Mesa (ej. 17)">
+      <input type="text" id="newMesaNombre" placeholder="Nombre (ej. Mesa 17 / Rancho)">
+      <button class="btn-accion btn-naranja" onclick="crearNuevaMesa()">Agregar Mesa</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL 1: TICKET TÉRMICO -->
+<div id="modalTicketTermico" class="modal-overlay">
+  <div class="modal-card">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+      <h3 id="tituloModalTermico" style="color:#0F4C5C;">🖨️ Ticket Cocina</h3>
+      <button class="btn-del" onclick="cerrarModal('modalTicketTermico')">✕</button>
+    </div>
+    <div id="areaImpresionTermica" class="ticket-termico-box"></div>
+    <button class="btn-accion btn-azul" onclick="window.print()">🖨️ IMPRIMIR TICKET TÉRMICO</button>
+    <button class="btn-accion btn-oscuro" onclick="cerrarModal('modalTicketTermico')">Cerrar</button>
+  </div>
+</div>
+
+<!-- MODAL 2: COBRAR POR PERSONA / DIVIDIR CUENTA -->
+<div id="modalDividirCuenta" class="modal-overlay">
+  <div class="modal-card">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <h3 id="tituloModalDividir" style="color:#6D28D9;">👥 Cobrar por Persona</h3>
+      <button class="btn-del" onclick="cerrarModal('modalDividirCuenta')">✕</button>
+    </div>
+
+    <div class="subtabs-cuadre" style="margin-bottom:10px;">
+      <button id="tabDivNombre" class="subtab-btn activo" onclick="cambiarModoDivision('nombre')">👤 Por Nombre</button>
+      <button id="tabDivIguales" class="subtab-btn" onclick="cambiarModoDivision('iguales')">➗ Partes Iguales</button>
+      <button id="tabDivItems" class="subtab-btn" onclick="cambiarModoDivision('items')">☑️ Ítems</button>
+    </div>
+
+    <div id="panelDivNombre">
+      <p style="font-size:12px; color:#64748B; margin-bottom:8px;">Cobra la cuenta individual de cada persona asignada en la mesa:</p>
+      <select id="metodoPagoDivNombre" style="margin-bottom:10px;">
+        <option value="Efectivo">💵 Efectivo</option>
+        <option value="Tarjeta">💳 Tarjeta</option>
+        <option value="Transferencia">📲 Transferencia</option>
+      </select>
+      <div id="listaCuentasPorNombre"></div>
+    </div>
+
+    <div id="panelDivIguales" style="display:none;">
+      <label style="font-size:12.5px; font-weight:bold;">¿Entre cuántas personas se divide?</label>
+      <input type="number" id="numPersonasDiv" value="2" min="2" max="20" oninput="recalcularDivisionIgual()">
+
+      <div style="background:#F3E8FF; border:1.5px solid #6D28D9; padding:12px; border-radius:10px; text-align:center; margin:8px 0;">
+        <small style="color:#5B21B6; font-weight:bold;">TOTAL POR PERSONA:</small>
+        <div id="montoPorPersonaTxt" style="font-size:24px; font-weight:900; color:#4C1D95;">Q0.00</div>
+        <small id="detalleRestanteDiv" style="color:#64748B;"></small>
+      </div>
+
+      <input type="text" id="nombrePersonaDiv" placeholder="Ej. Persona 1" value="Persona 1">
+      <select id="metodoPagoDivIgual">
+        <option value="Efectivo">💵 Efectivo</option>
+        <option value="Tarjeta">💳 Tarjeta</option>
+        <option value="Transferencia">📲 Transferencia</option>
+      </select>
+      <button class="btn-accion btn-morado" onclick="cobrarParteIgual()">💵 COBRAR PARTE DE ESTA PERSONA</button>
+    </div>
+
+    <div id="panelDivItems" style="display:none;">
+      <div id="listaItemsDivision" style="max-height:220px; overflow-y:auto; border:1px solid #E2E8F0; border-radius:8px; padding:8px;"></div>
+      <div class="total-box" style="margin-top:8px;">
+        <span>A PAGAR:</span>
+        <span id="totalSeleccionDivQ">Q0.00</span>
+      </div>
+      <select id="metodoPagoDivItems">
+        <option value="Efectivo">💵 Efectivo</option>
+        <option value="Tarjeta">💳 Tarjeta</option>
+        <option value="Transferencia">📲 Transferencia</option>
+      </select>
+      <button class="btn-accion btn-verde" onclick="cobrarItemsSeleccionados()">💵 COBRAR SELECCIÓN</button>
+    </div>
+  </div>
+</div>
+
+<nav>
+  <button id="nav-mesas" class="activo" onclick="cambiarTab('mesas')"><span class="ico">🍽️</span><span>Mesas</span></button>
+  <button id="nav-cocina" onclick="cambiarTab('cocina')"><span class="ico">👨‍🍳</span><span>Cocina <b class="pill-count" id="badgeCocina">0</b></span></button>
+  <button id="nav-activas" onclick="cambiarTab('activas')"><span class="ico">🧾</span><span>Caja <b class="pill-count" id="badgeActivas">0</b></span></button>
+  <button id="nav-cuadre" onclick="cambiarTab('cuadre')"><span class="ico">💰</span><span>Cuadre</span></button>
+  <button id="nav-config" onclick="cambiarTab('config')"><span class="ico">📦</span><span>Menú</span></button>
+</nav>
+
+<script>
+  const API_URL = "https://script.google.com/a/macros/miumg.edu.gt/s/AKfycbwZaIizQ6Dq9l-8vXkxTOoQl7rY1flXwKrBzgkvioev6y6QuZQ72bwb6xV5vrqVi4Z-vw/exec";
+
+  async function apiCall(action, payload = {}) {
+    const res = await fetch(API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ action, ...payload })
+    });
+    const data = await res.json();
+    if (data && data.error) throw new Error(data.error);
+    return data;
+  }
+
+  let STATE = { mesas: [], menu: [], activas: [], jornada: {} };
+  let MESA_SELECCIONADA = null;
+  let MESA_DIVISION_ACTUAL = null;
+  let CAT_ACTUAL = "TODOS";
+  let OPERACIONES_PENDIENTES = 0;
+
+  let CLIENTES_POR_MESA = {};
+  let CLIENTE_ACTIVO = "General";
+  let MESAS_NOTIFICADAS_LISTAS = new Set();
+
+  window.onload = () => {
+    const mesActual = String(new Date().getMonth() + 1).padStart(2, "0");
+    document.getElementById("selectMesReporte").value = mesActual;
+    cargarTodo();
+
+    setInterval(async () => {
+      if (OPERACIONES_PENDIENTES > 0) return;
+      try {
+        const nuevasActivas = await apiCall("obtenerSoloActivas");
+        if (OPERACIONES_PENDIENTES > 0) return;
+        detectarOrdenesRecienListas(nuevasActivas);
+        STATE.activas = nuevasActivas;
+        renderMesas();
+        renderKDS();
+        renderComandasActivas();
+        if (MESA_SELECCIONADA && document.getElementById("sec-comanda").classList.contains("activa")) {
+          renderComandaMesa();
+        }
+      } catch (e) {}
+    }, 8000);
+
+    setInterval(() => {
+      if (document.getElementById("sec-cocina").classList.contains("activa")) renderKDS();
+    }, 30000);
+  };
+
+  function detectarOrdenesRecienListas(nuevasActivas) {
+    const mesasListas = new Set();
+    nuevasActivas.forEach(a => {
+      if (String(a.Estado_Cocina) === "LISTO" && String(a.ID_Prod) !== "ABONO") {
+        mesasListas.add(Number(a.Numero_Mesa));
+      }
+    });
+
+    mesasListas.forEach(numMesa => {
+      if (!MESAS_NOTIFICADAS_LISTAS.has(numMesa)) {
+        MESAS_NOTIFICADAS_LISTAS.add(numMesa);
+        const mesa = STATE.mesas.find(m => Number(m.Numero_Mesa) === numMesa);
+        const nom = mesa ? mesa.Nombre_Mesa : "Mesa " + numMesa;
+        document.getElementById("textoOrdenLista").innerText = `🔔 ¡Orden de ${nom} LISTA en cocina!`;
+        document.getElementById("bannerOrdenLista").style.display = "flex";
+      }
+    });
+
+    MESAS_NOTIFICADAS_LISTAS.forEach(numMesa => {
+      if (!mesasListas.has(numMesa)) MESAS_NOTIFICADAS_LISTAS.delete(numMesa);
+    });
+  }
+
+  function cerrarBannerListo() {
+    document.getElementById("bannerOrdenLista").style.display = "none";
+  }
+
+  function setEstadoNube(guardando) {
+    const el = document.getElementById("estadoSync");
+    if (guardando) {
+      OPERACIONES_PENDIENTES++;
+      el.innerText = "☁️ Guardando...";
+      el.classList.add("guardando");
+    } else {
+      OPERACIONES_PENDIENTES = Math.max(0, OPERACIONES_PENDIENTES - 1);
+      if (OPERACIONES_PENDIENTES === 0) {
+        el.innerText = "✅ Listo";
+        el.classList.remove("guardando");
+      }
+    }
+  }
+
+  async function cargarTodo() {
+    setEstadoNube(true);
+    try {
+      STATE = await apiCall("obtenerEstadoInicial");
+      actualizarTodaLaUI();
+    } catch (err) {
+      alert("⚠️ Error al conectar:\n" + err.message);
+    } finally {
+      document.getElementById("loaderInicial").style.display = "none";
+      setEstadoNube(false);
+    }
+  }
+
+  async function sincronizarKDS() {
+    setEstadoNube(true);
+    try {
+      STATE.activas = await apiCall("obtenerSoloActivas");
+      actualizarTodaLaUI();
+    } catch (e) {}
+    setEstadoNube(false);
+  }
+
+  function actualizarTodaLaUI() {
+    if (STATE.jornada && STATE.jornada.turno) {
+      document.getElementById("badgeJornadaHeader").innerText = "🕒 " + STATE.jornada.turno;
+    }
+    renderMesas();
+    renderKDS();
+    renderComandasActivas();
+    renderInventario();
+    if (MESA_SELECCIONADA) {
+      renderChipsClientes();
+      renderComandaMesa();
+    }
+  }
+
+  function cambiarTab(tab) {
+    document.querySelectorAll(".seccion").forEach(s => s.classList.remove("activa"));
+    document.querySelectorAll("nav button").forEach(b => b.classList.remove("activo"));
+    document.getElementById("sec-" + tab).classList.add("activa");
+    const btnNav = document.getElementById("nav-" + tab);
+    if (btnNav) btnNav.classList.add("activo");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+
+    if (tab === "cocina") renderKDS();
+    if (tab === "activas") renderComandasActivas();
+    if (tab === "cuadre") cargarCuadre();
+  }
+
+  function cerrarModal(id) {
+    document.getElementById(id).classList.remove("abierto");
+  }
+
+  function irAlTicketMovil() {
+    const panel = document.getElementById("panelOrdenMesa");
+    if (panel) panel.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function renderMesas() {
+    const cont = document.getElementById("contenedorMesas");
+    cont.innerHTML = "";
+    let mesasOcupadasCount = 0;
+
+    STATE.mesas.forEach(m => {
+      const itemsMesa = STATE.activas.filter(a => Number(a.Numero_Mesa) === Number(m.Numero_Mesa));
+      const total = Math.max(0, itemsMesa.reduce((acc, it) => acc + Number(it.Subtotal_Q), 0));
+      const ocupada = itemsMesa.length > 0;
+      const tieneListos = itemsMesa.some(it => String(it.Estado_Cocina) === "LISTO" && String(it.ID_Prod) !== "ABONO");
+      const tienePendientes = itemsMesa.some(it => String(it.Estado_Cocina) !== "LISTO" && String(it.ID_Prod) !== "ABONO");
+
+      if (ocupada) mesasOcupadasCount++;
+
+      let claseCard = "libre";
+      let textoEstado = "🟢 DISPONIBLE";
+      if (ocupada) {
+        if (tieneListos && !tienePendientes) {
+          claseCard = "lista-cocina";
+          textoEstado = "✅ ¡LISTO EN COCINA!";
+        } else {
+          claseCard = "ocupada";
+          textoEstado = "🟠 OCUPADA (" + itemsMesa.length + ")";
+        }
+      }
+
+      const div = document.createElement("div");
+      div.className = "card-mesa " + claseCard;
+      div.innerHTML = `
+        <div class="mesa-num">${m.Nombre_Mesa}</div>
+        <div class="mesa-estado">${textoEstado}</div>
+        <div class="mesa-total">${ocupada ? "Q" + total.toFixed(2) : "Abrir Mesa"}</div>
+      `;
+      div.onclick = () => abrirMesa(m);
+      cont.appendChild(div);
+    });
+
+    document.getElementById("badgeActivas").innerText = mesasOcupadasCount;
+  }
+
+  function abrirMesa(mesa) {
+    MESA_SELECCIONADA = mesa;
+    const num = Number(mesa.Numero_Mesa);
+
+    if (!CLIENTES_POR_MESA[num]) CLIENTES_POR_MESA[num] = ["General"];
+
+    const itemsMesa = STATE.activas.filter(a => Number(a.Numero_Mesa) === num);
+    itemsMesa.forEach(it => {
+      const cli = (it.Cliente && it.Cliente.trim() !== "") ? it.Cliente.trim() : "General";
+      if (!CLIENTES_POR_MESA[num].includes(cli)) CLIENTES_POR_MESA[num].push(cli);
+    });
+
+    CLIENTE_ACTIVO = CLIENTES_POR_MESA[num][CLIENTES_POR_MESA[num].length - 1] || "General";
+
+    document.getElementById("tituloMesaActiva").innerText = "🍽️ " + mesa.Nombre_Mesa;
+    document.getElementById("floatMesaNombre").innerText = mesa.Nombre_Mesa;
+    document.getElementById("buscadorMenu").value = "";
+    cambiarTab("comanda");
+    renderChipsClientes();
+    renderCategorias();
+    renderMenu();
+    renderComandaMesa();
+  }
+
+  function renderChipsClientes() {
+    if (!MESA_SELECCIONADA) return;
+    const num = Number(MESA_SELECCIONADA.Numero_Mesa);
+    const lista = CLIENTES_POR_MESA[num] || ["General"];
+    const cont = document.getElementById("contenedorChipsClientes");
+    cont.innerHTML = "";
+
+    document.getElementById("lblClienteActivo").innerText = CLIENTE_ACTIVO;
+
+    lista.forEach(nombre => {
+      const btn = document.createElement("button");
+      btn.className = "chip-cliente " + (CLIENTE_ACTIVO === nombre ? "activo" : "");
+      btn.innerText = "👤 " + nombre;
+      btn.onclick = () => {
+        CLIENTE_ACTIVO = nombre;
+        renderChipsClientes();
+      };
+      cont.appendChild(btn);
+    });
+
+    const btnAdd = document.createElement("button");
+    btnAdd.className = "btn-add-cliente";
+    btnAdd.innerText = "+ Persona";
+    btnAdd.onclick = agregarNuevoClienteMesa;
+    cont.appendChild(btnAdd);
+  }
+
+  function agregarNuevoClienteMesa() {
+    const nombre = prompt("👤 Nombre de la persona en esta mesa (ej. Daniel, Pancho):");
+    if (!nombre || nombre.trim() === "") return;
+    const limpio = nombre.trim();
+    const num = Number(MESA_SELECCIONADA.Numero_Mesa);
+
+    if (!CLIENTES_POR_MESA[num]) CLIENTES_POR_MESA[num] = ["General"];
+    if (!CLIENTES_POR_MESA[num].includes(limpio)) {
+      CLIENTES_POR_MESA[num].push(limpio);
+    }
+    CLIENTE_ACTIVO = limpio;
+    renderChipsClientes();
+  }
+
+  function renderCategorias() {
+    const cats = ["TODOS", ...new Set(STATE.menu.map(p => p.Categoria))];
+    const cont = document.getElementById("contenedorCategorias");
+    cont.innerHTML = "";
+    cats.forEach(c => {
+      const b = document.createElement("button");
+      b.className = "btn-cat " + (CAT_ACTUAL === c ? "activo" : "");
+      b.innerText = c;
+      b.onclick = () => { CAT_ACTUAL = c; renderCategorias(); renderMenu(); };
+      cont.appendChild(b);
+    });
+  }
+
+  function renderMenu() {
+    const cont = document.getElementById("contenedorMenu");
+    const textoBusq = (document.getElementById("buscadorMenu").value || "").toLowerCase();
+    cont.innerHTML = "";
+
+    const filtrados = STATE.menu.filter(p => {
+      const coincideCat = CAT_ACTUAL === "TODOS" || p.Categoria === CAT_ACTUAL;
+      const coincideTexto = String(p.Nombre).toLowerCase().includes(textoBusq);
+      return coincideCat && coincideTexto;
+    });
+
+    filtrados.forEach(p => {
+      const div = document.createElement("div");
+      div.className = "card-prod";
+      const stockTxt = p.Controla_Inventario === "SÍ" ? `<div class="prod-stock">Stock: ${p.Stock_Actual}</div>` : "";
+      div.innerHTML = `
+        <div class="prod-nombre">${p.Nombre}</div>
+        <div>
+          <div class="prod-precio">Q${Number(p.Precio_Q).toFixed(2)}</div>
+          ${stockTxt}
+        </div>
+      `;
+      div.onclick = async () => {
+        const nota = document.getElementById("notaCocina").value;
+        document.getElementById("notaCocina").value = "";
+
+        const idLinea = "LN-" + Date.now() + "-" + Math.floor(Math.random() * 999);
+        const precio = Number(p.Precio_Q) || 0;
+        const hora = new Date().toTimeString().slice(0, 5);
+        const clienteAsignado = CLIENTE_ACTIVO || "General";
+
+        STATE.activas.push({
+          ID_Linea: idLinea,
+          Numero_Mesa: Number(MESA_SELECCIONADA.Numero_Mesa),
+          ID_Prod: p.ID_Prod,
+          Nombre_Prod: p.Nombre,
+          Cantidad: 1,
+          Precio_Unit_Q: precio,
+          Subtotal_Q: precio,
+          Nota_Cocina: nota,
+          Hora: hora,
+          Cliente: clienteAsignado,
+          Estado_Cocina: "PENDIENTE"
+        });
+        renderComandaMesa();
+        renderMesas();
+        renderKDS();
+
+        setEstadoNube(true);
+        try {
+          await apiCall("agregarItemRapido", {
+            idLinea, numMesa: MESA_SELECCIONADA.Numero_Mesa, idProd: p.ID_Prod, nombreProd: p.Nombre,
+            cant: 1, precio, subtotal: precio, nota, hora, cliente: clienteAsignado, estadoCocina: "PENDIENTE"
+          });
+        } catch (err) {
+          alert("Error guardando línea: " + err.message);
+        }
+        setEstadoNube(false);
+      };
+      cont.appendChild(div);
+    });
+  }
+
+  function renderComandaMesa() {
+    const lista = document.getElementById("listaTicket");
+    const items = STATE.activas.filter(a => Number(a.Numero_Mesa) === Number(MESA_SELECCIONADA.Numero_Mesa));
+    lista.innerHTML = "";
+    let total = 0;
+
+    if (items.length === 0) {
+      lista.innerHTML = "<p style='color:#64748B; text-align:center; padding:16px; font-size:13px;'>Selecciona arriba la persona y toca platillos para agregar.</p>";
+    }
+
+    const grupos = {};
+    items.forEach(it => {
+      total += Number(it.Subtotal_Q);
+      const cli = (it.Cliente && it.Cliente.trim() !== "") ? it.Cliente.trim() : "General";
+      if (!grupos[cli]) grupos[cli] = [];
+      grupos[cli].push(it);
+    });
+
+    Object.keys(grupos).forEach(cliente => {
+      const subItems = grupos[cliente];
+      const subCliente = subItems.reduce((acc, x) => acc + Number(x.Subtotal_Q), 0);
+
+      const box = document.createElement("div");
+      box.className = "grupo-cliente-box";
+      box.innerHTML = `
+        <div class="grupo-cliente-header">
+          <span>👤 ${cliente}</span>
+          <span>Subtotal: Q${subCliente.toFixed(2)}</span>
+        </div>
+      `;
+
+      subItems.forEach(it => {
+        const esAbono = String(it.ID_Prod) === "ABONO";
+        const estaListo = String(it.Estado_Cocina) === "LISTO" && !esAbono;
+        const row = document.createElement("div");
+        row.className = "linea-item";
+        row.innerHTML = `
+          <div class="linea-izq">
+            ${esAbono ? `<span style="font-weight:bold; color:#6D28D9;">💳</span>` : `<input type="number" inputmode="numeric" min="1" class="input-cant" value="${it.Cantidad}" onchange="cambiarCantidadLinea('${it.ID_Linea}', this.value)">`}
+            <div class="linea-nombre">
+              <strong style="${esAbono ? 'color:#6D28D9;' : ''}">${it.Nombre_Prod}</strong>
+              ${estaListo ? `<span style="background:#D1FAE5; color:#065F46; font-size:10px; font-weight:800; padding:1px 5px; border-radius:4px; margin-left:4px;">LISTO</span>` : ""}
+              ${it.Nota_Cocina ? `<br><small style="color:#E36414;">📝 ${it.Nota_Cocina}</small>` : ""}
+            </div>
+          </div>
+          <div class="linea-der">
+            <span class="linea-sub" style="${esAbono ? 'color:#2A9D8F;' : ''}">Q${Number(it.Subtotal_Q).toFixed(2)}</span>
+            <button class="btn-del" onclick="quitarLinea('${it.ID_Linea}')">✕</button>
+          </div>
+        `;
+        box.appendChild(row);
+      });
+
+      lista.appendChild(box);
+    });
+
+    const totalTxt = "Q" + Math.max(0, total).toFixed(2);
+    document.getElementById("totalMesaQ").innerText = totalTxt;
+    document.getElementById("floatTotalQ").innerText = totalTxt;
+    document.getElementById("floatCantItems").innerText = items.length;
+  }
+
+  async function cambiarCantidadLinea(idLinea, valor) {
+    const nuevaCant = Math.max(1, parseInt(valor, 10) || 1);
+    const item = STATE.activas.find(it => String(it.ID_Linea) === String(idLinea));
+    if (!item) return;
+
+    item.Cantidad = nuevaCant;
+    item.Subtotal_Q = nuevaCant * Number(item.Precio_Unit_Q);
+
+    renderComandaMesa();
+    renderMesas();
+    renderKDS();
+    renderComandasActivas();
+
+    setEstadoNube(true);
+    try {
+      await apiCall("actualizarCantidadRapido", { idLinea, nuevaCantidad: nuevaCant });
+    } catch (err) {
+      alert("Error actualizando cantidad: " + err.message);
+    }
+    setEstadoNube(false);
+  }
+
+  async function quitarLinea(idLinea) {
+    STATE.activas = STATE.activas.filter(it => String(it.ID_Linea) !== String(idLinea));
+    renderComandaMesa();
+    renderMesas();
+    renderKDS();
+    renderComandasActivas();
+
+    setEstadoNube(true);
+    try {
+      await apiCall("eliminarLineaRapido", { idLinea });
+    } catch (err) {
+      alert("Error eliminando: " + err.message);
+    }
+    setEstadoNube(false);
+  }
+
+  function borrarComandaMesaActual() {
+    if (!MESA_SELECCIONADA) return;
+    ejecutarEliminarComanda(MESA_SELECCIONADA.Numero_Mesa, MESA_SELECCIONADA.Nombre_Mesa, true);
+  }
+
+  async function ejecutarEliminarComanda(numMesa, nombreMesa, volverAMesas) {
+    const items = STATE.activas.filter(a => Number(a.Numero_Mesa) === Number(numMesa));
+    if (items.length === 0) {
+      if (volverAMesas) cambiarTab("mesas");
+      return;
+    }
+    if (!confirm(`⚠️ ¿Seguro que deseas ELIMINAR TODA la comanda de ${nombreMesa}?`)) return;
+
+    STATE.activas = STATE.activas.filter(a => Number(a.Numero_Mesa) !== Number(numMesa));
+    delete CLIENTES_POR_MESA[Number(numMesa)];
+    actualizarTodaLaUI();
+    if (volverAMesas) cambiarTab("mesas");
+
+    setEstadoNube(true);
+    try {
+      await apiCall("eliminarComandaCompleta", { numMesa });
+    } catch (err) {
+      alert("Error al eliminar comanda: " + err.message);
+      cargarTodo();
+    }
+    setEstadoNube(false);
+  }
+
+  function calcularMinutosTranscurridos(horaStr) {
+    if (!horaStr || !horaStr.includes(":")) return 0;
+    const [hh, mm] = horaStr.split(":").map(Number);
+    const ahora = new Date();
+    const inicio = new Date(ahora.getFullYear(), ahora.getMonth(), ahora.getDate(), hh, mm, 0);
+    let diff = Math.floor((ahora - inicio) / 60000);
+    if (diff < 0) diff = 0;
+    return diff;
+  }
+
+  function renderKDS() {
+    const cont = document.getElementById("contenedorKDS");
+    if (!cont) return;
+    cont.innerHTML = "";
+
+    const pendientes = STATE.activas.filter(a => String(a.Estado_Cocina) !== "LISTO" && String(a.ID_Prod) !== "ABONO");
+    const mesasPendientes = [...new Set(pendientes.map(p => Number(p.Numero_Mesa)))];
+
+    document.getElementById("badgeCocina").innerText = mesasPendientes.length;
+
+    if (mesasPendientes.length === 0) {
+      cont.innerHTML = `
+        <div style="background:white; padding:30px; border-radius:12px; text-align:center; grid-column: 1 / -1;">
+          <h3 style="color:#059669;">✅ ¡Cocina al día!</h3>
+          <p style="font-size:13px; color:#64748B; margin-top:5px;">No hay comandas pendientes de preparar.</p>
+        </div>`;
+      return;
+    }
+
+    mesasPendientes.forEach(numMesa => {
+      const mesa = STATE.mesas.find(m => Number(m.Numero_Mesa) === numMesa);
+      const items = pendientes.filter(p => Number(p.Numero_Mesa) === numMesa);
+
+      const minutosMax = Math.max(...items.map(it => calcularMinutosTranscurridos(it.Hora)));
+      let colorHeader = "kds-verde";
+      if (minutosMax > 20) colorHeader = "kds-rojo";
+      else if (minutosMax > 10) colorHeader = "kds-amarillo";
+
+      let itemsHTML = "";
+      items.forEach(it => {
+        const cli = (it.Cliente && it.Cliente !== "General") ? `<span style="background:#EDE9FE; color:#5B21B6; font-size:11px; padding:1px 6px; border-radius:6px; font-weight:800; margin-left:4px;">👤 ${it.Cliente}</span>` : "";
+        itemsHTML += `
+          <div class="kds-item">
+            <div><strong>[ ${it.Cantidad} ] ${it.Nombre_Prod}</strong> ${cli}</div>
+            ${it.Nota_Cocina ? `<div class="kds-nota">⚠️ ${it.Nota_Cocina}</div>` : ""}
+          </div>
+        `;
+      });
+
+      const card = document.createElement("div");
+      card.className = "card-kds";
+      card.innerHTML = `
+        <div>
+          <div class="kds-header ${colorHeader}">
+            <strong style="font-size:18px;">🍽️ ${mesa ? mesa.Nombre_Mesa : "Mesa " + numMesa}</strong>
+            <span style="background:rgba(0,0,0,0.28); padding:4px 9px; border-radius:20px; font-weight:800; font-size:12px;">⏱️ ${minutosMax} min</span>
+          </div>
+          <div class="kds-body">${itemsHTML}</div>
+        </div>
+        <div style="padding:10px 14px; background:#F8FAFC; border-top:1px solid #E2E8F0;">
+          <button class="btn-accion btn-verde" style="margin:0; font-size:14px;" onclick="completarOrdenCocina(${numMesa})">✅ MARCAR LISTO (AVISAR MESERO)</button>
+        </div>
+      `;
+      cont.appendChild(card);
+    });
+  }
+
+  async function completarOrdenCocina(numMesa) {
+    STATE.activas.forEach(a => {
+      if (Number(a.Numero_Mesa) === Number(numMesa) && String(a.ID_Prod) !== "ABONO") {
+        a.Estado_Cocina = "LISTO";
+      }
+    });
+    renderKDS();
+    renderMesas();
+
+    setEstadoNube(true);
+    try {
+      STATE.activas = await apiCall("marcarOrdenCocinaLista", { numMesa });
+      actualizarTodaLaUI();
+    } catch (e) {}
+    setEstadoNube(false);
+  }
+
+  function abrirTicketTermico(numMesa, tipo) {
+    const mesa = STATE.mesas.find(m => Number(m.Numero_Mesa) === Number(numMesa));
+    const items = STATE.activas.filter(a => Number(a.Numero_Mesa) === Number(numMesa) && String(a.ID_Prod) !== "ABONO");
+    if (items.length === 0) return alert("No hay productos cargados en esta mesa.");
+
+    const ahora = new Date();
+    const fechaHora = ahora.toLocaleDateString("es-GT") + " " + ahora.toTimeString().slice(0, 5);
+    const box = document.getElementById("areaImpresionTermica");
+
+    let html = `
+      <h4>RANCHÓN NINFAS DEL LAGO</h4>
+      <div style="text-align:center; font-weight:bold; font-size:14px;">
+        ${tipo === "COCINA" ? "*** ORDEN DE COCINA ***" : "*** PRE-CUENTA CLIENTE ***"}
+      </div>
+      <div class="t-line"></div>
+      <div><strong>MESA:</strong> ${mesa ? mesa.Nombre_Mesa : "Mesa " + numMesa}</div>
+      <div><strong>HORA:</strong> ${fechaHora}</div>
+      <div class="t-line"></div>
+    `;
+
+    let total = 0;
+    items.forEach(it => {
+      total += Number(it.Subtotal_Q);
+      const cliTag = (it.Cliente && it.Cliente !== "General") ? ` (${it.Cliente})` : "";
+      if (tipo === "COCINA") {
+        html += `
+          <div style="margin: 6px 0; font-size:14px;">
+            <strong>[ ${it.Cantidad} ] ${it.Nombre_Prod}${cliTag}</strong>
+            ${it.Nota_Cocina ? `<br><span class="t-nota">NOTA: ${it.Nota_Cocina}</span>` : ""}
+          </div>
+        `;
+      } else {
+        html += `
+          <div style="display:flex; justify-content:space-between; margin:4px 0;">
+            <span>${it.Cantidad}x ${it.Nombre_Prod}${cliTag}</span>
+            <span>Q${Number(it.Subtotal_Q).toFixed(2)}</span>
+          </div>
+        `;
+      }
+    });
+
+    html += `<div class="t-line"></div>`;
+    if (tipo === "CLIENTE") {
+      html += `
+        <div style="display:flex; justify-content:space-between; font-size:16px; font-weight:bold;">
+          <span>TOTAL:</span>
+          <span>Q${total.toFixed(2)}</span>
+        </div>
+        <div style="text-align:center; margin-top:8px; font-size:11px;">¡Gracias por su visita!</div>
+      `;
+    } else {
+      html += `<div style="text-align:center; font-weight:bold;">--- FIN DE COMANDA ---</div>`;
+    }
+
+    box.innerHTML = html;
+    document.getElementById("tituloModalTermico").innerText = tipo === "COCINA" ? "🖨️ Ticket para Cocina" : "🖨️ Pre-Cuenta Cliente";
+    document.getElementById("modalTicketTermico").classList.add("abierto");
+  }
+
+  function abrirModalDividir(numMesa) {
+    const items = STATE.activas.filter(a => Number(a.Numero_Mesa) === Number(numMesa));
+    if (items.length === 0) return alert("No hay productos en esta mesa para dividir.");
+
+    MESA_DIVISION_ACTUAL = Number(numMesa);
+    const mesa = STATE.mesas.find(m => Number(m.Numero_Mesa) === Number(numMesa));
+    document.getElementById("tituloModalDividir").innerText = "👥 Cobrar Separado — " + (mesa ? mesa.Nombre_Mesa : "Mesa " + numMesa);
+
+    cambiarModoDivision("nombre");
+    renderCuentasPorNombre();
+    recalcularDivisionIgual();
+    renderListaItemsDivision();
+    document.getElementById("modalDividirCuenta").classList.add("abierto");
+  }
+
+  function cambiarModoDivision(modo) {
+    document.getElementById("tabDivNombre").classList.toggle("activo", modo === "nombre");
+    document.getElementById("tabDivIguales").classList.toggle("activo", modo === "iguales");
+    document.getElementById("tabDivItems").classList.toggle("activo", modo === "items");
+
+    document.getElementById("panelDivNombre").style.display = modo === "nombre" ? "block" : "none";
+    document.getElementById("panelDivIguales").style.display = modo === "iguales" ? "block" : "none";
+    document.getElementById("panelDivItems").style.display = modo === "items" ? "block" : "none";
+  }
+
+  function renderCuentasPorNombre() {
+    const cont = document.getElementById("listaCuentasPorNombre");
+    const items = STATE.activas.filter(a => Number(a.Numero_Mesa) === MESA_DIVISION_ACTUAL && String(a.ID_Prod) !== "ABONO");
+    cont.innerHTML = "";
+
+    const grupos = {};
+    items.forEach(it => {
+      const cli = (it.Cliente && it.Cliente.trim() !== "") ? it.Cliente.trim() : "General";
+      if (!grupos[cli]) grupos[cli] = [];
+      grupos[cli].push(it);
+    });
+
+    Object.keys(grupos).forEach(cliente => {
+      const subItems = grupos[cliente];
+      const totalCli = subItems.reduce((acc, x) => acc + Number(x.Subtotal_Q), 0);
+      const ids = subItems.map(x => x.ID_Linea);
+
+      const card = document.createElement("div");
+      card.style.cssText = "border:1.5px solid #DDD6FE; background:#FAF5FF; border-radius:10px; padding:10px; margin-bottom:10px;";
+      card.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+          <strong style="color:#5B21B6; font-size:15px;">👤 ${cliente}</strong>
+          <strong style="color:#0F4C5C; font-size:16px;">Q${totalCli.toFixed(2)}</strong>
+        </div>
+        <div style="font-size:12px; color:#475569; margin-bottom:8px;">
+          ${subItems.map(i => `${i.Cantidad}x ${i.Nombre_Prod}`).join(" • ")}
+        </div>
+        <button class="btn-accion btn-verde" style="margin:0; padding:10px;" onclick='cobrarCuentaDeCliente("${cliente}", ${JSON.stringify(ids)}, ${totalCli})'>
+          💵 COBRAR CUENTA DE ${cliente.toUpperCase()} (Q${totalCli.toFixed(2)})
+        </button>
+      `;
+      cont.appendChild(card);
+    });
+  }
+
+  async function cobrarCuentaDeCliente(nombreCliente, idsLineas, totalCliente) {
+    const metodo = document.getElementById("metodoPagoDivNombre").value;
+    if (!confirm(`¿Cobrar la cuenta de ${nombreCliente} por Q${totalCliente.toFixed(2)} (${metodo})?`)) return;
+
+    cerrarModal("modalDividirCuenta");
+    setEstadoNube(true);
+    try {
+      STATE = await apiCall("cobrarMesa", {
+        numMesa: MESA_DIVISION_ACTUAL, metodoPago: metodo, idsLineasOpcional: idsLineas
+      });
+      actualizarTodaLaUI();
+      alert(`✅ Cuenta de ${nombreCliente} (Q${totalCliente.toFixed(2)}) cobrada.`);
+    } catch (err) {
+      alert("Error: " + err.message);
+    }
+    setEstadoNube(false);
+  }
+
+  function recalcularDivisionIgual() {
+    const items = STATE.activas.filter(a => Number(a.Numero_Mesa) === MESA_DIVISION_ACTUAL);
+    const pendiente = Math.max(0, items.reduce((acc, it) => acc + Number(it.Subtotal_Q), 0));
+    const personas = Math.max(2, parseInt(document.getElementById("numPersonasDiv").value, 10) || 2);
+    const porPersona = pendiente / personas;
+
+    document.getElementById("montoPorPersonaTxt").innerText = "Q" + porPersona.toFixed(2);
+    document.getElementById("detalleRestanteDiv").innerText = `Saldo pendiente en mesa: Q${pendiente.toFixed(2)} ÷ ${personas} personas`;
+  }
+
+  async function cobrarParteIgual() {
+    const items = STATE.activas.filter(a => Number(a.Numero_Mesa) === MESA_DIVISION_ACTUAL);
+    const pendiente = Math.max(0, items.reduce((acc, it) => acc + Number(it.Subtotal_Q), 0));
+    const personas = Math.max(2, parseInt(document.getElementById("numPersonasDiv").value, 10) || 2);
+    const monto = Number((pendiente / personas).toFixed(2));
+    const personaNom = document.getElementById("nombrePersonaDiv").value || "Persona";
+    const metodo = document.getElementById("metodoPagoDivIgual").value;
+
+    if (monto <= 0) return alert("La cuenta ya está saldada.");
+    if (!confirm(`¿Registrar pago individual de Q${monto.toFixed(2)} (${personaNom} - ${metodo})?`)) return;
+
+    cerrarModal("modalDividirCuenta");
+    setEstadoNube(true);
+    try {
+      STATE = await apiCall("registrarPagoDivididoIgual", {
+        numMesa: MESA_DIVISION_ACTUAL, montoPagado: monto, metodoPago: metodo, etiquetaPersona: personaNom
+      });
+      actualizarTodaLaUI();
+      alert(`✅ Pago de Q${monto.toFixed(2)} registrado para ${personaNom}.`);
+    } catch (err) {
+      alert("Error: " + err.message);
+    }
+    setEstadoNube(false);
+  }
+
+  function renderListaItemsDivision() {
+    const cont = document.getElementById("listaItemsDivision");
+    const items = STATE.activas.filter(a => Number(a.Numero_Mesa) === MESA_DIVISION_ACTUAL && String(a.ID_Prod) !== "ABONO");
+    cont.innerHTML = "";
+
+    items.forEach(it => {
+      const row = document.createElement("label");
+      row.style.cssText = "display:flex; justify-content:space-between; align-items:center; padding:8px 4px; border-bottom:1px dashed #E2E8F0; cursor:pointer; gap:8px;";
+      row.innerHTML = `
+        <span style="display:flex; align-items:center; gap:8px; font-size:13px;">
+          <input type="checkbox" class="chk-div-item" data-id="${it.ID_Linea}" data-sub="${it.Subtotal_Q}" style="width:18px; height:18px; margin:0;" onchange="actualizarTotalSeleccionDiv()">
+          <span><strong>${it.Cantidad}x</strong> ${it.Nombre_Prod} <small style="color:#6D28D9;">(${it.Cliente || "General"})</small></span>
+        </span>
+        <strong style="font-size:13px;">Q${Number(it.Subtotal_Q).toFixed(2)}</strong>
+      `;
+      cont.appendChild(row);
+    });
+    actualizarTotalSeleccionDiv();
+  }
+
+  function actualizarTotalSeleccionDiv() {
+    let suma = 0;
+    document.querySelectorAll(".chk-div-item:checked").forEach(chk => {
+      suma += Number(chk.getAttribute("data-sub")) || 0;
+    });
+    document.getElementById("totalSeleccionDivQ").innerText = "Q" + suma.toFixed(2);
+  }
+
+  async function cobrarItemsSeleccionados() {
+    const ids = [];
+    let suma = 0;
+    document.querySelectorAll(".chk-div-item:checked").forEach(chk => {
+      ids.push(chk.getAttribute("data-id"));
+      suma += Number(chk.getAttribute("data-sub")) || 0;
+    });
+
+    if (ids.length === 0) return alert("Marca al menos un platillo o bebida para cobrar.");
+    const metodo = document.getElementById("metodoPagoDivItems").value;
+    if (!confirm(`¿Cobrar los ${ids.length} ítems seleccionados por Q${suma.toFixed(2)} (${metodo})?`)) return;
+
+    cerrarModal("modalDividirCuenta");
+    setEstadoNube(true);
+    try {
+      STATE = await apiCall("cobrarMesa", {
+        numMesa: MESA_DIVISION_ACTUAL, metodoPago: metodo, idsLineasOpcional: ids
+      });
+      actualizarTodaLaUI();
+      alert(`✅ Cobrado Q${suma.toFixed(2)} (${metodo}).`);
+    } catch (err) {
+      alert("Error: " + err.message);
+    }
+    setEstadoNube(false);
+  }
+
+  function renderComandasActivas() {
+    const cont = document.getElementById("contenedorComandasActivas");
+    cont.innerHTML = "";
+
+    const mesasConOrden = STATE.mesas.filter(m =>
+      STATE.activas.some(a => Number(a.Numero_Mesa) === Number(m.Numero_Mesa))
+    );
+
+    if (mesasConOrden.length === 0) {
+      cont.innerHTML = `
+        <div style="background:white; padding:25px; border-radius:12px; text-align:center; grid-column: 1 / -1;">
+          <h3 style="color:#64748B;">✨ No hay comandas activas por cobrar</h3>
+          <p style="font-size:13px; color:#94A3B8; margin-top:5px;">Todas las mesas están libres.</p>
+        </div>`;
+      return;
+    }
+
+    mesasConOrden.forEach(m => {
+      const items = STATE.activas.filter(a => Number(a.Numero_Mesa) === Number(m.Numero_Mesa));
+      const total = Math.max(0, items.reduce((acc, it) => acc + Number(it.Subtotal_Q), 0));
+
+      let detalleHTML = "";
+      items.forEach(it => {
+        const cliTag = (it.Cliente && it.Cliente !== "General") ? `<span style="color:#6D28D9; font-weight:700;">[${it.Cliente}]</span> ` : "";
+        detalleHTML += `
+          <div style="display:flex; justify-content:space-between; font-size:12.5px; padding:5px 0; border-bottom:1px dashed #F1F5F9; gap:8px;">
+            <span style="min-width:0; overflow-wrap:break-word;">${cliTag}<strong>${it.Cantidad}x</strong> ${it.Nombre_Prod}</span>
+            <span style="flex-shrink:0;">Q${Number(it.Subtotal_Q).toFixed(2)}</span>
+          </div>`;
+      });
+
+      const card = document.createElement("div");
+      card.className = "card-activa";
+      card.innerHTML = `
+        <div>
+          <div class="card-activa-header">
+            <strong style="font-size:17px; color:#0F4C5C;">🍽️ ${m.Nombre_Mesa}</strong>
+            <div style="display:flex; gap:5px;">
+              <button class="btn-cat" style="padding:4px 8px; font-size:11px;" onclick="abrirTicketTermico(${m.Numero_Mesa}, 'CLIENTE')">🖨️ Recibo</button>
+              <button class="btn-del" style="font-size:11px;" onclick="ejecutarEliminarComanda(${m.Numero_Mesa}, '${m.Nombre_Mesa}', false)">🗑️</button>
+            </div>
+          </div>
+          <div style="max-height:190px; overflow-y:auto; margin-bottom:10px;">
+            ${detalleHTML}
+          </div>
+        </div>
+
+        <div>
+          <div style="display:flex; justify-content:space-between; font-size:17px; font-weight:800; color:#0F4C5C; background:#F8FAFC; padding:9px 10px; border-radius:8px; margin-bottom:8px;">
+            <span>PENDIENTE:</span>
+            <span>Q${total.toFixed(2)}</span>
+          </div>
+
+          <select id="pagoMesa_${m.Numero_Mesa}" style="margin-bottom:8px;">
+            <option value="Efectivo">💵 Efectivo</option>
+            <option value="Tarjeta">💳 Tarjeta</option>
+            <option value="Transferencia">📲 Transferencia</option>
+          </select>
+
+          <div style="display:grid; grid-template-columns: 1fr 1fr 1.3fr; gap:6px;">
+            <button class="btn-accion btn-azul" style="margin:0; padding:10px 6px; font-size:11.5px;" onclick='abrirMesa(${JSON.stringify(m)})'>➕ Más</button>
+            <button class="btn-accion btn-morado" style="margin:0; padding:10px 6px; font-size:11.5px;" onclick="abrirModalDividir(${m.Numero_Mesa})">👥 Separar</button>
+            <button class="btn-accion btn-verde" style="margin:0; padding:10px 6px; font-size:12px;" onclick="ejecutarCobroMesa(${m.Numero_Mesa}, '${m.Nombre_Mesa}', ${total})">💵 COBRAR</button>
+          </div>
+        </div>
+      `;
+      cont.appendChild(card);
+    });
+  }
+
+  async function ejecutarCobroMesa(numMesa, nombreMesa, total) {
+    if (OPERACIONES_PENDIENTES > 0) {
+      return alert("⏳ Espera 1 segundo a que termine de guardarse el último cambio.");
+    }
+    const metodo = document.getElementById("pagoMesa_" + numMesa).value;
+    if (!confirm(`¿Confirmar cobro total de ${nombreMesa} por Q${total.toFixed(2)} (${metodo}) y liberar la mesa?`)) return;
+
+    STATE.activas = STATE.activas.filter(a => Number(a.Numero_Mesa) !== Number(numMesa));
+    delete CLIENTES_POR_MESA[Number(numMesa)];
+    actualizarTodaLaUI();
+
+    setEstadoNube(true);
+    try {
+      STATE = await apiCall("cobrarMesa", { numMesa, metodoPago: metodo, idsLineasOpcional: null });
+      actualizarTodaLaUI();
+      alert(`✅ ${nombreMesa} cobrada y liberada.`);
+    } catch (err) {
+      alert("⚠️ Error al cobrar: " + err.message);
+      cargarTodo();
+    }
+    setEstadoNube(false);
+  }
+
+  function cambiarVistaCuadre(vista) {
+    document.getElementById("subtab-jornada").classList.toggle("activo", vista === "jornada");
+    document.getElementById("subtab-mensual").classList.toggle("activo", vista === "mensual");
+    document.getElementById("vista-cuadre-jornada").style.display = vista === "jornada" ? "block" : "none";
+    document.getElementById("vista-cuadre-mensual").style.display = vista === "mensual" ? "block" : "none";
+
+    if (vista === "mensual") cargarReporteMensual();
+    else cargarCuadre();
+  }
+
+  async function cargarReporteMensual() {
+    const mes = document.getElementById("selectMesReporte").value;
+    const anio = document.getElementById("selectAnioReporte").value;
+    setEstadoNube(true);
+
+    try {
+      const rep = await apiCall("obtenerReporteMensual", { mesStr: mes, anioStr: anio });
+      document.getElementById("mesTotalQ").innerText = "Q" + rep.totalGeneral.toFixed(2);
+      document.getElementById("mesEfectivoQ").innerText = "Q" + rep.efectivo.toFixed(2);
+      document.getElementById("mesDigitalQ").innerText = "Q" + (rep.tarjeta + rep.transferencia).toFixed(2);
+      document.getElementById("mesTicketsProm").innerText = `${rep.totalTickets} • Q${rep.ticketPromedio.toFixed(0)}`;
+
+      const tbody = document.getElementById("tablaProductosMensual");
+      tbody.innerHTML = "";
+      if (rep.productos.length === 0) {
+        tbody.innerHTML = "<tr><td colspan='3' style='text-align:center; color:#64748B;'>No hay ventas registradas en este mes.</td></tr>";
+      } else {
+        rep.productos.forEach(p => {
+          tbody.innerHTML += `<tr><td>${p.nombre}</td><td><strong>${p.cantidad}</strong></td><td>Q${p.totalQ.toFixed(2)}</td></tr>`;
+        });
+      }
+    } catch (e) {}
+    setEstadoNube(false);
+  }
+
+  async function cargarCuadre(idJornadaOpcional) {
+    setEstadoNube(true);
+    try {
+      const rep = await apiCall("obtenerReporteJornada", { idJornadaConsulta: idJornadaOpcional || null });
+      STATE.jornada = rep.jornadaActual;
+      document.getElementById("badgeJornadaHeader").innerText = "🕒 " + rep.jornadaActual.turno;
+
+      if (rep.esActual) {
+        document.getElementById("tituloJornadaVista").innerText = "🟢 JORNADA ACTIVA: " + rep.jornadaActual.turno;
+        document.getElementById("subtituloJornadaVista").innerText = `ID: ${rep.jornadaActual.id} • Inicio: ${rep.jornadaActual.inicio}`;
+        document.getElementById("panelCierreJornada").style.display = "block";
+        document.getElementById("btnVolverJornadaActual").style.display = "none";
+      } else {
+        const infoCerrada = rep.historialCuadres.find(c => c.ID_Jornada === rep.idConsultado);
+        document.getElementById("tituloJornadaVista").innerText = "📁 CUADRE CERRADO: " + (infoCerrada ? infoCerrada.Nombre_Turno : rep.idConsultado);
+        document.getElementById("subtituloJornadaVista").innerText = `ID: ${rep.idConsultado} • Cerrado: ${infoCerrada ? infoCerrada.Fecha_Cierre + " " + infoCerrada.Hora_Cierre : ""}`;
+        document.getElementById("panelCierreJornada").style.display = "none";
+        document.getElementById("btnVolverJornadaActual").style.display = "inline-block";
+      }
+
+      document.getElementById("kpiEfectivo").innerText = "Q" + rep.efectivo.toFixed(2);
+      document.getElementById("kpiTarjeta").innerText = "Q" + rep.tarjeta.toFixed(2);
+      document.getElementById("kpiTransf").innerText = "Q" + rep.transferencia.toFixed(2);
+      document.getElementById("kpiTotal").innerText = "Q" + rep.totalGeneral.toFixed(2);
+
+      const tbody = document.getElementById("tablaVentasProductos");
+      tbody.innerHTML = "";
+      if (rep.productos.length === 0) {
+        tbody.innerHTML = "<tr><td colspan='3' style='text-align:center; color:#64748B;'>Aún no hay ventas registradas en esta jornada.</td></tr>";
+      } else {
+        rep.productos.forEach(p => {
+          tbody.innerHTML += `<tr><td>${p.nombre}</td><td><strong>${p.cantidad}</strong></td><td>Q${p.totalQ.toFixed(2)}</td></tr>`;
+        });
+      }
+
+      const tbodyHist = document.getElementById("tablaHistorialCuadres");
+      tbodyHist.innerHTML = "";
+      if (rep.historialCuadres.length === 0) {
+        tbodyHist.innerHTML = "<tr><td colspan='5' style='text-align:center; color:#64748B;'>Aún no hay cuadres cerrados anteriores.</td></tr>";
+      } else {
+        rep.historialCuadres.forEach(c => {
+          tbodyHist.innerHTML += `
+            <tr>
+              <td><strong>${c.Nombre_Turno}</strong><br><small style="color:#64748B;">${c.ID_Jornada}</small></td>
+              <td>${c.Fecha_Cierre}<br><small>${c.Hora_Cierre}</small></td>
+              <td>${c.Mesas_Atendidas}</td>
+              <td><strong>Q${Number(c.Total_General_Q).toFixed(2)}</strong></td>
+              <td><button class="btn-cat" onclick="cargarCuadre('${c.ID_Jornada}')">🔍 Ver</button></td>
+            </tr>
+          `;
+        });
+      }
+    } catch (e) {}
+    setEstadoNube(false);
+  }
+
+  async function ejecutarCierreYNuevaJornada() {
+    if (STATE.activas.length > 0) {
+      const seguir = confirm("⚠️ Aún tienes mesas abiertas sin cobrar en 'Caja'.\n\n¿Deseas continuar de todos modos?");
+      if (!seguir) return;
+    }
+
+    const nuevoTurno = document.getElementById("nombreNuevaJornada").value;
+    const obs = document.getElementById("obsCuadre").value;
+
+    if (!confirm(`¿Confirmar CIERRE del cuadre actual e inicio de "${nuevoTurno || 'Nuevo Turno'}"?`)) return;
+
+    setEstadoNube(true);
+    try {
+      const res = await apiCall("cerrarEIniciarNuevaJornada", { nombreNuevoTurno: nuevoTurno, observaciones: obs });
+      alert(`✅ ¡Cuadre Cerrado e Iniciada Nueva Jornada!\n\n• Jornada cerrada: ${res.jornadaCerrada}\n• Total archivado: Q${res.totalCerrado.toFixed(2)}`);
+      document.getElementById("nombreNuevaJornada").value = "";
+      document.getElementById("obsCuadre").value = "";
+      cargarCuadre();
+    } catch (err) {
+      alert("Error: " + err.message);
+    }
+    setEstadoNube(false);
+  }
+
+  function renderInventario() {
+    const tbody = document.getElementById("tablaInventarioBebidas");
+    tbody.innerHTML = "";
+    STATE.menu.filter(p => p.Controla_Inventario === "SÍ").forEach(b => {
+      const bajo = Number(b.Stock_Actual) <= Number(b.Stock_Minimo);
+      tbody.innerHTML += `
+        <tr style="${bajo ? 'background:#FEE2E2; color:#991B1B;' : ''}">
+          <td><strong>${b.Nombre}</strong></td>
+          <td><strong>${b.Stock_Actual}</strong></td>
+          <td>${b.Stock_Minimo}</td>
+          <td><button class="btn-cat" onclick="sumarStock('${b.ID_Prod}', '${b.Nombre}')">+ Stock</button></td>
+        </tr>
+      `;
+    });
+  }
+
+  async function sumarStock(idProd, nombre) {
+    const cant = prompt(`¿Cuántas unidades de "${nombre}" ingresaron?`);
+    if (!cant || Number(cant) <= 0) return;
+    setEstadoNube(true);
+    try {
+      STATE = await apiCall("reponerStockBebida", { idProd, cantidadAgregar: Number(cant) });
+      renderInventario();
+    } catch (e) {}
+    setEstadoNube(false);
+  }
+
+  async function crearNuevoProducto() {
+    const nom = document.getElementById("newProdNombre").value;
+    const cat = document.getElementById("newProdCat").value;
+    const pre = document.getElementById("newProdPrecio").value;
+    const inv = document.getElementById("newProdInv").checked;
+    const stk = document.getElementById("newProdStock").value || 0;
+    const min = document.getElementById("newProdMin").value || 0;
+    if (!nom || !pre) return alert("Escribe nombre y precio.");
+
+    setEstadoNube(true);
+    try {
+      STATE = await apiCall("guardarProductoMenu", {
+        nombre: nom, categoria: cat, precio: pre, controlaInv: inv, stockInicial: stk, stockMin: min
+      });
+      renderInventario();
+      alert("✅ Producto agregado al menú.");
+      document.getElementById("newProdNombre").value = "";
+      document.getElementById("newProdPrecio").value = "";
+    } catch (e) {}
+    setEstadoNube(false);
+  }
+
+  async function crearNuevaMesa() {
+    const num = document.getElementById("newMesaNum").value;
+    const nom = document.getElementById("newMesaNombre").value;
+    if (!num || !nom) return alert("Escribe número y nombre de mesa.");
+
+    setEstadoNube(true);
+    try {
+      STATE = await apiCall("guardarMesaConfig", { numero: num, nombre: nom });
+      renderMesas();
+      alert("✅ Mesa agregada.");
+      document.getElementById("newMesaNum").value = "";
+      document.getElementById("newMesaNombre").value = "";
+    } catch (e) {}
+    setEstadoNube(false);
+  }
+</script>
 </body>
 </html>
